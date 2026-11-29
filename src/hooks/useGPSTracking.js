@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { supabase } from '@/supabaseClient';
 import { useSupabaseAuth } from '@/contexts/SupabaseAuthContext';
+import { startGpsBackgroundWatch } from '@/lib/geolocation';
+
+const NativeGps = Capacitor.isNativePlatform() ? registerPlugin('NativeGps') : null;
 
 const OFFLINE_BREADCRUMBS_KEY = 'cf_offline_gps_breadcrumbs_v1';
 const MAX_OFFLINE_BREADCRUMBS = 2500;
@@ -204,8 +208,24 @@ export function useGPSTracking() {
 
                 if (cancelled) return;
 
+                // Arrancar watcher satelital multi-proveedor + hardware Android LocationManager directo
+                startGpsBackgroundWatch().catch(() => {});
+
+                let nativeSub = null;
+                if (NativeGps && Capacitor.isNativePlatform()) {
+                    try {
+                        nativeSub = await NativeGps.addListener('nativeLocation', (pos) => {
+                            if (!cancelled && pos?.coords) {
+                                recordPosition(pos.coords, pos.timestamp);
+                            }
+                        });
+                    } catch {
+                        nativeSub = null;
+                    }
+                }
+
                 const watchHandle = await Geolocation.watchPosition(
-                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 },
+                    { enableHighAccuracy: true, timeout: 25000, maximumAge: 5000 },
                     (position, err) => {
                         if (err || !position?.coords) return;
                         recordPosition(position.coords, position.timestamp);
@@ -214,8 +234,9 @@ export function useGPSTracking() {
 
                 if (cancelled) {
                     Geolocation.clearWatch({ id: watchHandle });
+                    if (nativeSub) nativeSub.remove().catch(() => {});
                 } else {
-                    watchIdRef.current = watchHandle;
+                    watchIdRef.current = { watchHandle, nativeSub };
                 }
             } catch {
                 // Fail silently if permissions denied
@@ -233,7 +254,9 @@ export function useGPSTracking() {
             cancelled = true;
             window.removeEventListener('online', handleOnline);
             if (watchIdRef.current) {
-                Geolocation.clearWatch({ id: watchIdRef.current }).catch(() => {});
+                const { watchHandle, nativeSub } = watchIdRef.current;
+                if (watchHandle) Geolocation.clearWatch({ id: watchHandle }).catch(() => {});
+                if (nativeSub) nativeSub.remove().catch(() => {});
                 watchIdRef.current = null;
             }
         };

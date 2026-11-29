@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(CapacitorSQLitePlugin.class);
         registerPlugin(WallpaperPlugin.class);
+        registerPlugin(DirectCallPlugin.class);
+        registerPlugin(NativeGpsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
