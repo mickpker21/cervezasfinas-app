@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
+import { MapContainer, Marker, useMapEvents, useMap } from 'react-leaflet';
+import SmartTileLayer from './SmartTileLayer';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { X, Navigation, MapPin, Check, Search } from 'lucide-react';
@@ -93,10 +94,7 @@ const LocationPickerModal = ({ open, onClose, onConfirm, initialLocation }) => {
               style={{ height: '100%', width: '100%' }}
               className="z-0"
             >
-              <TileLayer
-                url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              />
+              <SmartTileLayer centerLat={(position || tehuacan).lat} centerLng={(position || tehuacan).lng} />
               <LocationMarker position={position} setPosition={setPosition} />
               <MapController center={position} />
             </MapContainer>

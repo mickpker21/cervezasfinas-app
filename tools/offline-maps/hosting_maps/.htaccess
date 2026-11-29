@@ -1,0 +1,21 @@
+# Subir esta carpeta a: public_html/maps/ en https://cervezasfinas.com/maps/
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+    Header set Access-Control-Allow-Headers "Range, Content-Type"
+    Header set Access-Control-Expose-Headers "Content-Length, Content-Range, Accept-Ranges, ETag"
+    Header set Accept-Ranges "bytes"
+</IfModule>
+
+<Files "manifest.json">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </IfModule>
+</Files>
+
+<FilesMatch "\.pmtiles$">
+    ForceType application/octet-stream
+    <IfModule mod_headers.c>
+        Header set Cache-Control "public, max-age=604800"
+    </IfModule>
+</FilesMatch>

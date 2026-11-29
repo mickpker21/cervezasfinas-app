@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WallpaperPlugin.class);
         registerPlugin(DirectCallPlugin.class);
         registerPlugin(NativeGpsPlugin.class);
+        registerPlugin(OfflineMapPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

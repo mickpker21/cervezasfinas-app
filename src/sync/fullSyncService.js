@@ -253,8 +253,12 @@ export async function downloadAllData(userId, userRole, onProgress = null) {
                 }
                 const { getClients } = await import('@/repositories/clientsRepository');
                 const clients = await getClients();
-                const { syncMapTilesOffline } = await import('@/lib/mapOfflineHelper');
-                await syncMapTilesOffline(clients);
+                const { syncOfflineMapsForClients } = await import('@/lib/offlineMapService');
+                const pmRes = await syncOfflineMapsForClients(clients, { requireWifi: true });
+                if (pmRes?.skipped && pmRes?.reason === 'empty-manifest') {
+                    const { syncMapTilesOffline } = await import('@/lib/mapOfflineHelper');
+                    await syncMapTilesOffline(clients);
+                }
             }
         },
         {

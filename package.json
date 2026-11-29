@@ -74,6 +74,8 @@
     "localforage": "^1.10.0",
     "lucide-react": "^0.292.0",
     "papaparse": "^5.4.1",
+    "pmtiles": "^4.5.0",
+    "protomaps-leaflet": "^5.1.0",
     "qrcode.react": "^4.2.0",
     "react": "^18.2.0",
     "react-circular-progressbar": "^2.2.0",

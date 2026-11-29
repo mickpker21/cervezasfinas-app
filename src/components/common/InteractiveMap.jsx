@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { createPortal } from "react-dom";
 import {
   MapContainer,
-  TileLayer,
   Marker,
   Circle,
   CircleMarker,
@@ -13,6 +12,7 @@ import {
   Pane,
   Polyline
 } from "react-leaflet";
+import SmartTileLayer from "./SmartTileLayer";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -533,9 +533,9 @@ const InteractiveMap = React.memo(function InteractiveMap({
         >
           <MapReady onMap={setMap} />
 
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          <SmartTileLayer
+            centerLat={(center || tehuacan)?.[0] ?? (center || tehuacan)?.lat ?? null}
+            centerLng={(center || tehuacan)?.[1] ?? (center || tehuacan)?.lng ?? null}
           />
 
           <MarkerClusterGroup 

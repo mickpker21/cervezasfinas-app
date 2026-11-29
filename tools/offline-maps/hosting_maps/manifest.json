@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-29T00:00:00Z",
+  "regions": [
+    {
+      "id": "corredor-pue-tlax-edomex",
+      "name": "Puebla - Tlaxcala - Colindancia Edomex",
+      "file": "corredor-pue-tlax-edomex.pmtiles",
+      "version": 1,
+      "sizeBytes": 0,
+      "bbox": [-98.95, 18.60, -97.65, 19.75]
+    },
+    {
+      "id": "corredor-ver-oax",
+      "name": "Veracruz - Oaxaca",
+      "file": "corredor-ver-oax.pmtiles",
+      "version": 1,
+      "sizeBytes": 0,
+      "bbox": [-97.80, 17.50, -96.10, 19.20]
+    }
+  ]
+}

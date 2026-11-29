@@ -37,7 +37,8 @@ import {
   UserPlus,
   Map as MapIcon,
 } from "lucide-react";
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import { MapContainer, Marker, Popup, useMap } from "react-leaflet";
+import SmartTileLayer from "@/components/common/SmartTileLayer";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
@@ -1523,10 +1524,7 @@ function RouteVisitsMap({ visits }) {
         scrollWheelZoom={false}
         className="h-full w-full"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <SmartTileLayer centerLat={first.lat} centerLng={first.lng} />
         <FitBounds points={points} />
         {points.map((point) => (
           <Marker key={point.id} position={[point.lat, point.lng]}>
@@ -1607,10 +1605,7 @@ function RouteStatusMap({ entries }) {
         scrollWheelZoom={false}
         className="h-full w-full"
       >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
+        <SmartTileLayer centerLat={first.lat} centerLng={first.lng} />
         <FitBounds points={points} />
         {points.map((point) => (
           <Marker
