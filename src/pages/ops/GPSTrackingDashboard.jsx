@@ -101,11 +101,21 @@ const GPSTrackingDashboard = () => {
         setLoading(true);
         try {
             // Usar select('*') evita errores 400 si alguna columna opcional (ej. full_name/route) no existe en profiles
+            // Nota: PostgrestFilterBuilder es thenable (no Promise nativo), por eso usamos .then(..., fallback) en lugar de .catch()
             const [profilesRes, employeesRes, salesRoutesRes, internalRoutesRes] = await Promise.all([
                 supabase.from('profiles').select('*'),
-                supabase.from('employees').select('active_profile_id, full_name, email').catch(() => ({ data: [] })),
-                supabase.from('supervisor_allowed_sales_routes').select('supervisor_id, sales_route'),
-                supabase.from('supervisor_allowed_routes').select('supervisor_id, internal_route'),
+                supabase
+                    .from('employees')
+                    .select('active_profile_id, full_name, email')
+                    .then((res) => res, () => ({ data: [] })),
+                supabase
+                    .from('supervisor_allowed_sales_routes')
+                    .select('supervisor_id, sales_route')
+                    .then((res) => res, () => ({ data: [] })),
+                supabase
+                    .from('supervisor_allowed_routes')
+                    .select('supervisor_id, internal_route')
+                    .then((res) => res, () => ({ data: [] })),
             ]);
 
             if (profilesRes.error) {
@@ -113,9 +123,13 @@ const GPSTrackingDashboard = () => {
             }
 
             const empNameByProfileId = {};
+            const empNameByEmail = {};
             ((employeesRes && employeesRes.data) || []).forEach((emp) => {
                 if (emp?.active_profile_id && emp?.full_name) {
-                    empNameByProfileId[emp.active_profile_id] = emp.full_name;
+                    empNameByProfileId[emp.active_profile_id] = String(emp.full_name).trim();
+                }
+                if (emp?.email && emp?.full_name) {
+                    empNameByEmail[String(emp.email).toLowerCase().trim()] = String(emp.full_name).trim();
                 }
             });
 
@@ -142,10 +156,13 @@ const GPSTrackingDashboard = () => {
                         .forEach((r) => addRoute(p.id, r));
                 }
                 const assignedRoutes = routesByUser[p.id] ? Array.from(routesByUser[p.id]) : [];
+                const cleanEmail = p.email ? String(p.email).toLowerCase().trim() : '';
                 const resolvedName =
                     (p.name && String(p.name).trim()) ||
                     (empNameByProfileId[p.id] && String(empNameByProfileId[p.id]).trim()) ||
+                    (cleanEmail && empNameByEmail[cleanEmail]) ||
                     (p.full_name && String(p.full_name).trim()) ||
+                    (p.nombre && String(p.nombre).trim()) ||
                     (p.email && String(p.email).split('@')[0]) ||
                     `Usuario ${String(p.id).slice(0, 6)}`;
 
